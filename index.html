@@ -314,6 +314,36 @@ a.extlink{display:inline-block;color:var(--blue);font-weight:600;padding:.3em 0}
 .bar h1{flex:1 1 300px}
 .bar button{padding:.4em .65em;font-size:.8em}
 @media (max-width:1100px){.bar h1{flex:1 1 calc(100% - 80px)}}
+a.videocard{display:flex;align-items:center;gap:1em;margin:.6em 0 1em;padding:.8em 1em;border-radius:8px;text-decoration:none;color:#fff;
+  background:linear-gradient(135deg,var(--hero2),var(--hero1));box-shadow:0 6px 16px -8px rgba(0,0,0,.5);max-width:34em}
+a.videocard:hover .vplay,a.videocard:focus-visible .vplay{transform:scale(1.08)}
+a.videocard b{font-family:var(--display);font-weight:600;font-size:1.25em;letter-spacing:.02em;text-transform:uppercase}
+a.videocard .vsub{font-size:.85em;color:#e8dcc0}
+.vplay{flex:0 0 auto;width:2.6em;height:2.6em;border-radius:50%;background:var(--stampc);display:grid;place-items:center;font-size:1.2em;transition:transform .15s}
+:root[data-theme="contrast"] a.videocard{background:#000;border:2px solid #ffe74d}
+/* Shoah : habillage sobre */
+:root[data-act="shoah"]{--bg:#d8d6d1;--card:#f4f3f0;--ink:#1d1d1f;--ink2:#55565b;--line:#bdbbb5;--gold:#5a4a3a;
+  --navy:#3b3a40;--red:#6b2a2a;--orange:#7a5a2a;--ochre:#6e6232;--green:#3f5f3a;--blue:#2c4f6e;--purple:#4e3e5e;--hero1:#2a2a2d;--hero2:#18181a;--stampc:#6b2a2a}
+:root[data-act="shoah"][data-theme="dark"]{--bg:#121214;--card:#1c1c1f;--ink:#e8e7e4;--ink2:#a8a8ad;--line:#3b3b40;--gold:#c9a98a;--navy:#c3c2ca;--red:#d99a9a;--purple:#c1b0d4;--ochre:#cdbd84;--stampc:#d99a9a;--hero1:#202023;--hero2:#0e0e10}
+@media (prefers-color-scheme: dark){:root[data-act="shoah"]:not([data-theme="light"]):not([data-theme="contrast"]){--bg:#121214;--card:#1c1c1f;--ink:#e8e7e4;--ink2:#a8a8ad;--line:#3b3b40;--gold:#c9a98a;--navy:#c3c2ca;--red:#d99a9a;--purple:#c1b0d4;--ochre:#cdbd84;--stampc:#d99a9a;--hero1:#202023;--hero2:#0e0e10}}
+:root[data-act="shoah"] .tag{transform:none;border-style:solid;border-width:2px}
+:root[data-act="shoah"] .doc::before,:root[data-act="shoah"] .doc::after{display:none}
+:root[data-act="shoah"] .emblem{color:#c9c6be}
+.hero.sobre .cap{padding:1.3em 1.3em 1.2em}
+ol.etapes{list-style:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.5em;margin:1em 0;padding:0;counter-reset:e}
+ol.etapes li{position:relative;padding:.6em .7em;border:1px solid rgba(255,255,255,.25);border-radius:6px;color:#bdb9b0;line-height:1.3;font-size:.92em}
+ol.etapes li b{display:block;font-family:var(--display);font-weight:600;text-transform:uppercase;letter-spacing:.03em;font-size:1.15em;color:#d8d4cb}
+ol.etapes li .ed{display:block;font-family:var(--type);font-size:.82em;margin-bottom:.2em}
+ol.etapes li.on{background:#e9e4da;color:#2a2a2d;border-color:#e9e4da}
+ol.etapes li.on b{color:#6b2a2a}
+@media (max-width:640px){ol.etapes{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.hero p.avert{margin:.8em 0 0;font-size:.88em;color:#e6d3c6;border-left:3px solid #b88;padding-left:.6em}
+:root[data-theme="contrast"] ol.etapes li.on{background:#000;color:#ffe74d;border:2px solid #ffe74d}
+:root[data-theme="contrast"] ol.etapes li.on b{color:#ffe74d}
+/* plein écran */
+html:fullscreen{overflow-y:auto;background:var(--bg)}
+html:-webkit-full-screen{overflow-y:auto;background:var(--bg)}
+@media print{#btnFull{display:none}}
 </style>
 </head>
 <body>
@@ -825,12 +855,13 @@ function imgPins(b){
     bar.appendChild(zoomBtn(src,b.alt));
     fig.append(bar, wrap, el("figcaption",{}, b.cap)); return fig;
   }
-  const panel = el("div",{class:"hspanel",role:"status"},"Clique sur un numéro pour comprendre ce que montre ce document.");
+  const panel = el("div",{class:"hspanel",role:"status"},(b.lettres?"Clique sur une lettre":"Clique sur un numéro")+" pour comprendre ce que montre ce document.");
   const pins = [];
   b.pins.forEach((p,i)=>{
-    const bt = el("button",{class:"pin",type:"button","aria-pressed":"false",style:"left:"+p.x+"%;top:"+p.y+"%","aria-label":"Repère "+(i+1)+" : "+p.t,
+    const lab = b.lettres ? String.fromCharCode(65+i) : String(i+1);
+    const bt = el("button",{class:"pin",type:"button","aria-pressed":"false",style:"left:"+p.x+"%;top:"+p.y+"%","aria-label":"Repère "+lab+" : "+p.t,
       onclick:()=>{ pins.forEach(x=>x.setAttribute("aria-pressed","false")); bt.setAttribute("aria-pressed","true");
-        panel.textContent=""; panel.appendChild(el("b",{},(i+1)+". "+p.t+" — ")); panel.appendChild(document.createTextNode(p.d)); }}, String(i+1));
+        panel.textContent=""; panel.appendChild(el("b",{},lab+". "+p.t+" — ")); panel.appendChild(document.createTextNode(p.d)); }}, lab);
     pins.push(bt); wrap.appendChild(bt);
   });
   const off = !!S.pinsOff;
@@ -851,6 +882,8 @@ function bloc(b){
   if(b.t==="img") return b.cache ? el("details",{class:"cache"}, el("summary",{},b.cache), imgPins(b)) : imgPins(b);
   if(b.t==="quote") return el("blockquote",{class:"quote"}, ...b.lines.map(l=>Array.isArray(l) ? lexP(l[1], el("b",{},l[0]+" — ")) : lexP(l)));
   if(b.t==="src") return el("p",{class:"src"}, b.x);
+  if(b.t==="video") return el("a",{class:"videocard",href:b.href,target:"_blank",rel:"noopener"},
+      el("span",{class:"vplay","aria-hidden":"true"},"▶"), el("span",{}, el("b",{},b.x), el("br",{}), el("span",{class:"vsub"},b.sub||"La vidéo s’ouvre dans un nouvel onglet.")));
   if(b.t==="link") return el("p",{}, el("a",{href:b.href,target:"_blank",rel:"noopener",class:"extlink"}, b.x));
   if(b.t==="note") return el("div",{class:"aidebox"}, el("b",{},b.lead||"À savoir : "), wrapLex(b.x));
   if(b.t==="table") return el("div",{class:"scroll"}, el("table",{class:"rec"},
@@ -1395,6 +1428,30 @@ async function copier(){
   catch(e){ const ta=document.createElement("textarea"); ta.value=t; ta.style.position="fixed"; ta.style.left="-9999px"; document.body.appendChild(ta); ta.select();
     try{ document.execCommand("copy"); toast("Travail copié"); }catch(_){ toast("Copie impossible sur cet appareil"); } ta.remove(); }
 }
+function initPleinEcran(){
+  const ref = document.getElementById("btnProf"); if(!ref) return;
+  const de = document.documentElement;
+  const req = de.requestFullscreen || de.webkitRequestFullscreen;
+  const ok = !!(document.fullscreenEnabled || document.webkitFullscreenEnabled) && !!req;
+  let dansCadre = false; try{ dansCadre = window.self !== window.top; }catch(e){ dansCadre = true; }
+  if(!ok && !dansCadre) return;
+  const b = el("button",{type:"button",id:"btnFull",title:"Afficher l’activité en plein écran (touche Échap pour quitter)"},"⛶ Plein écran");
+  ref.insertAdjacentElement("afterend", b);
+  const actif = ()=> !!(document.fullscreenElement || document.webkitFullscreenElement);
+  const maj = ()=>{ b.textContent = actif() ? "✕ Quitter le plein écran" : "⛶ Plein écran"; b.setAttribute("aria-pressed", actif()?"true":"false"); };
+  b.addEventListener("click", async ()=>{
+    if(ok){
+      try{
+        if(actif()) await (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+        else await req.call(de);
+        return;
+      }catch(e){}
+    }
+    const w = window.open(location.href, "_blank", "noopener");
+    toast(w ? "L’activité s’ouvre dans un nouvel onglet : appuie sur F11 pour le plein écran" : "Plein écran impossible ici : appuie sur F11");
+  });
+  document.addEventListener("fullscreenchange", maj); document.addEventListener("webkitfullscreenchange", maj);
+}
 function initUI(){
   document.title = ACT.titre+" — "+ACT.num+" — 3e";
   document.documentElement.dataset.act = ACT.theme;
@@ -1412,6 +1469,7 @@ function initUI(){
   document.getElementById("exPrint").addEventListener("click",()=>{ dlg.close(); setTimeout(()=>window.print(),120); });
   document.getElementById("btnSave").addEventListener("click",()=>save(false));
   document.getElementById("btnHome").addEventListener("click",()=>goto("accueil"));
+  initPleinEcran();
   const dp = document.getElementById("dlgProf");
   document.getElementById("btnProf").addEventListener("click",()=>{ document.getElementById("profCode").value=""; dp.showModal(); });
   document.getElementById("profClose").addEventListener("click",()=>dp.close());
